@@ -97,5 +97,36 @@ fi
 
 log "Selected reference app is $appurl"
 
+RDKShellPluginStatus="deactivated"
+
+getRDKShellPluginStatus()
+{
+    output=`curl -sS --header "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" --request POST --data '{"jsonrpc": "2.0", "id": 1234567890, "method": "Controller.1.status@org.rdk.RDKShell"}' http://127.0.0.1:9998/jsonrpc`
+    RDKShellPluginStatus=`echo $output | awk -F"[,:}]" '{for(i=1;i<=NF;i++){if($i~/'state'\042/){print $(i+1)}}}' | tr -d '"'`
+}
+
+getRDKShellPluginStatus
+
+waitForRDKShellPluginUp()
+{
+    while [ "$RDKShellPluginStatus" != "activated" ]
+    do
+    {
+        getRDKShellPluginStatus
+        if [ "$RDKShellPluginStatus" = "activated" ] ; then
+            log "RDKShell plugin activated"
+            break;
+        else
+            log "RDKShell plugin not activated"
+            sleep 1
+        fi
+    }
+    done
+}
+
+if [ "$RDKShellPluginStatus" != "activated" ] ; then
+    waitForRDKShellPluginUp
+fi
+
 curl -s -X POST -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" 'http://127.0.0.1:9998/jsonrpc' -d '{"jsonrpc": "2.0","id": 4,"method": "org.rdk.RDKShell.1.launch", "params": {"callsign":"ResidentApp","type": "ResidentApp","visible": true,"focus": true,"uri":'"$appurl?data=$partnerApps"'}}' >>$LOGFILE 2>&1
 
