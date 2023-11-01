@@ -95,6 +95,13 @@ if [ -f /lib/rdk/insertPartnerId.sh ] ;then
       /lib/rdk/insertPartnerId.sh  
 fi  
 
+FireboltRefUI=$(tr181 -g Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.FireboltRefUI.Enable 2>&1)
+if [ "${FireboltRefUI}" = "true" ];then
+    touch /tmp/enableRipple
+    log "FireboltRefUI RFC is true. Exit without launching UI using Thunder; Ripple will launch it."
+    exit 0
+fi
+
 log "Selected reference app is $appurl"
 
 RDKShellPluginStatus="deactivated"
